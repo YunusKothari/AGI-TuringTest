@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini Turing Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 30px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+
+        .chat-container {
+            height: 400px;
+            overflow-y: auto;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: #f9f9f9;
+        }
+
+        .chat-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chat-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .chat-container::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            animation: slideIn 0.3s ease-out;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            align-items: flex-end;
+        }
+
+        .message.participant {
+            align-items: flex-start;
+        }
+
+        .bubble {
+            max-width: 75%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            word-wrap: break-word;
+            line-height: 1.4;
+        }
+
+        .bubble.user {
+            background: #007bff;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .bubble.participant {
+            background: #e0e0e0;
+            color: #333;
+            border-bottom-left-radius: 4px;
+        }
+
+        .bubble.participant-a {
+            background: #9b59b6;
+            color: white;
+        }
+
+        .bubble.participant-b {
+            background: #3498db;
+            color: white;
+        }
+
+        .label {
+            font-size: 0.75em;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #666;
+        }
+
+        .message.user .label {
+            color: #007bff;
+        }
+
+        .message.participant-a .label {
+            color: #9b59b6;
+        }
+
+        .message.participant-b .label {
+            color: #3498db;
+        }
+
+        .typing {
+            display: inline-block;
+            padding: 12px 16px;
+            background: #e0e0e0;
+            border-radius: 18px;
+            border-bottom-left-radius: 4px;
+        }
+
+        .typing span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #666;
+            margin: 0 2px;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .input-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        #questionInput {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 1em;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        #questionInput:focus {
+            border-color: #667eea;
+        }
+
+        #questionInput:disabled {
+            background: #f5f5f5;
+            cursor: not-allowed;
+        }
+
+        #sendBtn {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-weight: 600;
+        }
+
+        #sendBtn:hover:not(:disabled) {
+            background: #5568d3;
+        }
+
+        #sendBtn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .guess-panel {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .guess-panel.show {
+            display: block;
+        }
+
+        .guess-panel h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .guess-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .guess-btn {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+        }
+
+        .guess-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .guess-btn.a {
+            background: #9b59b6;
+            color: white;
+        }
+
+        .guess-btn.b {
+            background: #3498db;
+            color: white;
+        }
+
+        .result {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-weight: 600;
+            font-size: 1.1em;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .result.success {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .result.failure {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        .restart-btn {
+            padding: 12px 24px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-weight: 600;
+            width: 100%;
+        }
+
+        .restart-btn:hover {
+            background: #218838;
+        }
+
+        .question-counter {
+            text-align: center;
+            color: #666;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 Mini Turing Test</h1>
+        <p class="subtitle">Ask 3 questions to determine which participant is the AI</p>
+        
+        <div class="question-counter" id="questionCounter">Question 0 of 3</div>
+        
+        <div class="chat-container" id="chatContainer">
+            <div class="message participant">
+                <div class="label">System</div>
+                <div class="bubble participant">Welcome! Two participants are ready. One is human, one is AI. Ask your questions to find out which is which!</div>
+            </div>
+        </div>
+
+        <div class="input-container">
+            <input type="text" id="questionInput" placeholder="Type your question here..." />
+            <button id="sendBtn">Send</button>
+        </div>
+
+        <div class="guess-panel" id="guessPanel">
+            <h2>Who do you think is the AI?</h2>
+            <div class="guess-buttons">
+                <button class="guess-btn a" onclick="makeGuess('A')">A is AI</button>
+                <button class="guess-btn b" onclick="makeGuess('B')">B is AI</button>
+            </div>
+            <div id="result"></div>
+            <button class="restart-btn" onclick="restartTest()">Restart Test</button>
+        </div>
+    </div>
+
+    <script>
+        // Randomly choose identity (A or B is the AI)
+        let identity = Math.random() < 0.5 ? 'A' : 'B';
+        let questionCount = 0;
+        const maxQuestions = 3;
+
+        // Human-like Response Generator
+        function generateHumanResponse(question) {
+            const starters = [
+                "Hmm, that's interesting…",
+                "You know, I feel like…",
+                "Honestly, I believe…",
+                "If you ask me, I'd say…",
+                "Sometimes I wonder…"
+            ];
+
+            const styles = [
+                "it touches something deep inside.",
+                "it reminds me how unpredictable life is.",
+                "it's more emotional than logical.",
+                "it depends on how we see the world.",
+                "there's a beauty in not knowing the answer."
+            ];
+
+            const reflections = [
+                `About your question, "${question}",`,
+                `When you ask "${question}", it feels like`,
+                `Thinking about "${question}", I guess`,
+                `Your question "${question}" makes me feel that`,
+            ];
+
+            return `${starters[Math.floor(Math.random() * starters.length)]} ${
+                reflections[Math.floor(Math.random() * reflections.length)]
+            } ${styles[Math.floor(Math.random() * styles.length)]}`;
+        }
+
+        // AI-like Response Generator
+        function generateAIResponse(question) {
+            const intros = [
+                "Based on my internal analysis,",
+                "From a computational perspective,",
+                "After evaluating several possibilities,",
+                "Statistically speaking,",
+                "Logically interpreting your query,"
+            ];
+
+            const logicParts = [
+                "the most probable conclusion is:",
+                "the optimal response is:",
+                "the data suggests that",
+                "the underlying pattern indicates",
+                "a rational interpretation would be"
+            ];
+
+            const endings = [
+                "this depends on multiple variables.",
+                "it's a matter of probability and reasoning.",
+                "the solution requires systematic evaluation.",
+                "it can be modeled using logical rules.",
+                "the outcome is uncertain without more data."
+            ];
+
+            return `${intros[Math.floor(Math.random() * intros.length)]} ${
+                logicParts[Math.floor(Math.random() * logicParts.length)]
+            } "${question}". ${endings[Math.floor(Math.random() * endings.length)]}`;
+        }
+
+        // Add message to chat
+        function addMessage(text, type, label = '') {
+            const chatContainer = document.getElementById('chatContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+
+            if (label) {
+                const labelDiv = document.createElement('div');
+                labelDiv.className = 'label';
+                labelDiv.textContent = label;
+                messageDiv.appendChild(labelDiv);
+            }
+
+            const bubbleDiv = document.createElement('div');
+            bubbleDiv.className = `bubble ${type}`;
+            bubbleDiv.textContent = text;
+            messageDiv.appendChild(bubbleDiv);
+
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // Show typing indicator
+        function showTyping(participant) {
+            const chatContainer = document.getElementById('chatContainer');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = `message participant participant-${participant.toLowerCase()}`;
+            typingDiv.id = `typing-${participant}`;
+
+            const labelDiv = document.createElement('div');
+            labelDiv.className = 'label';
+            labelDiv.textContent = `Participant ${participant}`;
+            typingDiv.appendChild(labelDiv);
+
+            const typingBubble = document.createElement('div');
+            typingBubble.className = 'typing';
+            typingBubble.innerHTML = '<span></span><span></span><span></span>';
+            typingDiv.appendChild(typingBubble);
+
+            chatContainer.appendChild(typingDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // Remove typing indicator
+        function removeTyping(participant) {
+            const typingElement = document.getElementById(`typing-${participant}`);
+            if (typingElement) {
+                typingElement.remove();
+            }
+        }
+
+        // Handle question submission
+        function handleQuestion() {
+            const input = document.getElementById('questionInput');
+            const question = input.value.trim();
+
+            if (!question) return;
+
+            // Add user message
+            addMessage(question, 'user', 'You');
+
+            // Clear input
+            input.value = '';
+
+            // Update question counter
+            questionCount++;
+            document.getElementById('questionCounter').textContent = `Question ${questionCount} of ${maxQuestions}`;
+
+            // Generate responses after a short delay
+            setTimeout(() => {
+                showTyping('A');
+                setTimeout(() => {
+                    removeTyping('A');
+                    let aAnswer, bAnswer;
+
+                    if (identity === 'A') {
+                        aAnswer = generateAIResponse(question);
+                        bAnswer = generateHumanResponse(question);
+                    } else {
+                        aAnswer = generateHumanResponse(question);
+                        bAnswer = generateAIResponse(question);
+                    }
+
+                    addMessage(aAnswer, 'participant participant-a', 'Participant A');
+
+                    setTimeout(() => {
+                        showTyping('B');
+                        setTimeout(() => {
+                            removeTyping('B');
+                            addMessage(bAnswer, 'participant participant-b', 'Participant B');
+
+                            // Check if we've reached max questions
+                            if (questionCount >= maxQuestions) {
+                                endTest();
+                            }
+                        }, 1000);
+                    }, 500);
+                }, 1500);
+            }, 300);
+        }
+
+        // End test and show guess panel
+        function endTest() {
+            document.getElementById('questionInput').disabled = true;
+            document.getElementById('sendBtn').disabled = true;
+            document.getElementById('guessPanel').classList.add('show');
+        }
+
+        // Make a guess
+        function makeGuess(guess) {
+            const resultDiv = document.getElementById('result');
+            const guessButtons = document.querySelectorAll('.guess-btn');
+
+            // Disable guess buttons
+            guessButtons.forEach(btn => btn.disabled = true);
+
+            if (guess === identity) {
+                resultDiv.className = 'result success';
+                resultDiv.textContent = `🎉 Correct! Participant ${identity} was the AI. Well done!`;
+            } else {
+                resultDiv.className = 'result failure';
+                resultDiv.textContent = `❌ Incorrect. Participant ${identity} was actually the AI. Try again!`;
+            }
+        }
+
+        // Restart test
+        function restartTest() {
+            // Reset variables
+            identity = Math.random() < 0.5 ? 'A' : 'B';
+            questionCount = 0;
+
+            // Clear chat
+            document.getElementById('chatContainer').innerHTML = `
+                <div class="message participant">
+                    <div class="label">System</div>
+                    <div class="bubble participant">Welcome! Two participants are ready. One is human, one is AI. Ask your questions to find out which is which!</div>
+                </div>
+            `;
+
+            // Reset UI
+            document.getElementById('questionInput').disabled = false;
+            document.getElementById('questionInput').value = '';
+            document.getElementById('sendBtn').disabled = false;
+            document.getElementById('questionCounter').textContent = 'Question 0 of 3';
+            document.getElementById('guessPanel').classList.remove('show');
+            document.getElementById('result').textContent = '';
+            document.getElementById('result').className = '';
+
+            // Re-enable guess buttons
+            document.querySelectorAll('.guess-btn').forEach(btn => btn.disabled = false);
+        }
+
+        // Event listeners
+        document.getElementById('sendBtn').addEventListener('click', handleQuestion);
+        document.getElementById('questionInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !document.getElementById('questionInput').disabled) {
+                handleQuestion();
+            }
+        });
+    </script>
+</body>
+</html>
