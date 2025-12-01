@@ -332,6 +332,36 @@
             margin-bottom: 10px;
             font-size: 0.9em;
         }
+        /* Small controls styling */
+        #maxQuestionsSelect {
+            padding:6px 8px;
+            border-radius:6px;
+            border:1px solid #ddd;
+            background:white;
+        }
+
+        #copyBtn {
+            padding:8px 12px;
+            border-radius:8px;
+            border:none;
+            background:#6c757d;
+            color:white;
+            cursor:pointer;
+            font-weight:600;
+        }
+
+        #copyBtn:hover { background:#5a6268 }
+
+        /* Highlight classes applied after guess */
+        .bubble.ai-highlight {
+            box-shadow: 0 0 0 4px rgba(40,167,69,0.12);
+            border: 2px solid #28a745;
+        }
+
+        .bubble.guessed-wrong {
+            box-shadow: 0 0 0 4px rgba(220,53,69,0.08);
+            border: 2px solid #dc3545;
+        }
     </style>
 </head>
 <body>
@@ -339,9 +369,25 @@
         <h1>🤖 Mini Turing Test</h1>
         <p class="subtitle">Ask 3 questions to determine which participant is the AI</p>
         
-        <div class="question-counter" id="questionCounter">Question 0 of 3</div>
-        
-        <div class="chat-container" id="chatContainer">
+        <div class="top-controls" style="display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;">
+            <div style="display:flex;gap:10px;align-items:center;">
+                <label for="maxQuestionsSelect" style="font-weight:600;color:#333;">Questions:</label>
+                <select id="maxQuestionsSelect" aria-label="Number of questions">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3" selected>3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                </select>
+                <div class="question-counter" id="questionCounter">Question 0 of 3</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+                <button id="copyBtn" title="Copy full transcript">Copy Transcript</button>
+            </div>
+        </div>
+
+        <div class="chat-container" id="chatContainer" role="log" aria-live="polite">
             <div class="message participant">
                 <div class="label">System</div>
                 <div class="bubble participant">Welcome! Two participants are ready. One is human, one is AI. Ask your questions to find out which is which!</div>
@@ -377,7 +423,12 @@
                 "You know, I feel like…",
                 "Honestly, I believe…",
                 "If you ask me, I'd say…",
-                "Sometimes I wonder…"
+                "Sometimes I wonder…",
+                "That's a tough one…",
+                "I can't help but think…",
+                "Oh wow, I'd say…",
+                "It makes me nostalgic…",
+                "I'm inclined to answer…"
             ];
 
             const styles = [
@@ -385,7 +436,12 @@
                 "it reminds me how unpredictable life is.",
                 "it's more emotional than logical.",
                 "it depends on how we see the world.",
-                "there's a beauty in not knowing the answer."
+                "there's a beauty in not knowing the answer.",
+                "it brings back memories.",
+                "it's surprisingly simple when you break it down.",
+                "it feels like asking why we exist.",
+                "it has a bittersweet feeling to it.",
+                "it makes you pause for a moment."
             ];
 
             const reflections = [
@@ -393,6 +449,11 @@
                 `When you ask "${question}", it feels like`,
                 `Thinking about "${question}", I guess`,
                 `Your question "${question}" makes me feel that`,
+                `Looking at "${question}", I can't help but think`,
+                `That's a great question: "${question}" — I think`,
+                `I wonder, regarding "${question}",`,
+                `If I reflect on "${question}", it seems`,
+                `On the subject of "${question}", I'm reminded that`
             ];
 
             return `${starters[Math.floor(Math.random() * starters.length)]} ${
@@ -407,7 +468,12 @@
                 "From a computational perspective,",
                 "After evaluating several possibilities,",
                 "Statistically speaking,",
-                "Logically interpreting your query,"
+                "Logically interpreting your query,",
+                "Computationally inferred:",
+                "Using available models,",
+                "According to pattern recognition,",
+                "Model output suggests:",
+                "Analytically speaking,"
             ];
 
             const logicParts = [
@@ -415,7 +481,12 @@
                 "the optimal response is:",
                 "the data suggests that",
                 "the underlying pattern indicates",
-                "a rational interpretation would be"
+                "a rational interpretation would be",
+                "the evidence indicates:",
+                "the model outputs:",
+                "it's most consistent with:",
+                "the analysis favors:",
+                "the probable explanation is:"
             ];
 
             const endings = [
@@ -423,7 +494,12 @@
                 "it's a matter of probability and reasoning.",
                 "the solution requires systematic evaluation.",
                 "it can be modeled using logical rules.",
-                "the outcome is uncertain without more data."
+                "the outcome is uncertain without more data.",
+                "further data would reduce uncertainty.",
+                "confidence is moderate given current info.",
+                "requires additional input to be certain.",
+                "this aligns with observed patterns.",
+                "marginal differences could change the result."
             ];
 
             return `${intros[Math.floor(Math.random() * intros.length)]} ${
